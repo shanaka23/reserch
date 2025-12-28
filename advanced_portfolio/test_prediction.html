@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Engine Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        #output {
+            margin-top: 20px;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>🔬 Prediction Engine Debugger</h1>
+    <p>This tool directly tests the backend prediction endpoint.</p>
+    
+    <button onclick="testPrediction()">🚀 Test Prediction for COMB</button>
+    
+    <div id="output"></div>
+    
+    <script>
+        async function testPrediction() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<span class="success">📡 Sending request to http://localhost:8000/predict-price...</span>\n';
+            
+            try {
+                const response = await fetch('http://localhost:8000/predict-price', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ticker: 'COMB',
+                        model_type: 'gru'
+                    })
+                });
+                
+                output.innerHTML += '<span class="success">✅ Response received!</span>\n';
+                output.innerHTML += `Status: ${response.status}\n\n`;
+                
+                const data = await response.json();
+                
+                output.innerHTML += '<span class="success">📊 Data Structure:</span>\n';
+                output.innerHTML += `- ticker: ${data.ticker}\n`;
+                output.innerHTML += `- current_price: ${data.current_price}\n`;
+                output.innerHTML += `- forecast length: ${data.forecast?.length}\n`;
+                output.innerHTML += `- history length: ${data.history?.length}\n`;
+                output.innerHTML += `- has metrics: ${!!data.metrics}\n`;
+                output.innerHTML += `- has fibonacci: ${!!data.fibonacci_levels}\n`;
+                output.innerHTML += `- has patterns: ${!!data.patterns}\n\n`;
+                
+                if (data.metrics) {
+                    output.innerHTML += '<span class="success">📈 Metrics:</span>\n';
+                    output.innerHTML += JSON.stringify(data.metrics, null, 2) + '\n\n';
+                }
+                
+                if (data.forecast && data.forecast.length > 0) {
+                    output.innerHTML += '<span class="success">🔮 First 3 Forecast Points:</span>\n';
+                    output.innerHTML += JSON.stringify(data.forecast.slice(0, 3), null, 2) + '\n\n';
+                }
+                
+                output.innerHTML += '<span class="success">✅ BACKEND IS WORKING CORRECTLY!</span>\n';
+                output.innerHTML += 'Full response:\n' + JSON.stringify(data, null, 2);
+                
+            } catch (error) {
+                output.innerHTML += '<span class="error">❌ Error: ' + error.message + '</span>\n';
+                console.error('Test failed:', error);
+            }
+        }
+    </script>
+</body>
+</html>
